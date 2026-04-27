@@ -399,9 +399,9 @@ return Mono.fromCallable(() -> blockingOperation())
 
 ## 📮 联系方式
 
-- 项目作者：Your Name
-- 邮箱：your-email@example.com
-- 项目主页：https://github.com/your-username/SqlHelper4J
+- 项目作者：Rain
+- 邮箱：2114816401@qq.com
+- 项目主页：https://github.com/StarRiver7/SqlHelper4J
 
 ---
 
