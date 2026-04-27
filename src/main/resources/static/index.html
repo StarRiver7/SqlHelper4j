@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Helper - AI SQL 生成与执行</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+            font-family: 'Courier New', monospace;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .result {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 5px;
+            max-height: 400px;
+            overflow: auto;
+        }
+        .result pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+        .error {
+            border-left-color: #e74c3c;
+            background: #fdf2f2;
+        }
+        .success {
+            border-left-color: #27ae60;
+            background: #f0fdf4;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            margin-top: 10px;
+        }
+        .loading.show {
+            display: block;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tab {
+            padding: 10px 20px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 SQL Helper AI</h1>
+
+        <div class="card">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('generate')">AI 生成 SQL</button>
+                <button class="tab" onclick="switchTab('execute')">生成并执行</button>
+                <button class="tab" onclick="switchTab('direct')">直接执行 SQL</button>
+            </div>
+
+            <!-- Tab 1: 生成 SQL -->
+            <div id="generate" class="tab-content active">
+                <h2>📝 AI 生成 SQL</h2>
+                <div class="form-group">
+                    <label>表结构信息（可选）：</label>
+                    <textarea id="gen-schema" placeholder="例如：CREATE TABLE users (id INT, name VARCHAR(50), age INT)"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>自然语言查询描述：</label>
+                    <input type="text" id="gen-query" placeholder="例如：查询所有年龄大于20岁的用户">
+                </div>
+                <button onclick="generateSQL()">生成 SQL</button>
+                <div class="loading" id="gen-loading">⏳ AI 正在生成 SQL...</div>
+                <div class="result" id="gen-result" style="display:none;"></div>
+            </div>
+
+            <!-- Tab 2: 生成并执行 -->
+            <div id="execute" class="tab-content">
+                <h2>🚀 生成并执行 SQL</h2>
+                <div class="form-group">
+                    <label>表结构信息（可选）：</label>
+                    <textarea id="exec-schema" placeholder="例如：CREATE TABLE users (id INT, name VARCHAR(50), age INT)"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>自然语言查询描述：</label>
+                    <input type="text" id="exec-query" placeholder="例如：查询所有用户信息">
+                </div>
+                <button onclick="generateAndExecute()">生成并执行</button>
+                <div class="loading" id="exec-loading">⏳ 正在生成并执行 SQL...</div>
+                <div class="result" id="exec-result" style="display:none;"></div>
+            </div>
+
+            <!-- Tab 3: 直接执行 -->
+            <div id="direct" class="tab-content">
+                <h2>⚡ 直接执行 SQL</h2>
+                <div class="form-group">
+                    <label>SQL 语句：</label>
+                    <textarea id="direct-sql" placeholder="例如：SELECT * FROM users"></textarea>
+                </div>
+                <button onclick="executeSQL()">执行 SQL</button>
+                <div class="loading" id="direct-loading">⏳ 正在执行 SQL...</div>
+                <div class="result" id="direct-result" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api';
+
+        function switchTab(tabName) {
+            // 隐藏所有内容
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+            
+            // 显示选中的内容
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function showResult(elementId, data, isError = false) {
+            const resultDiv = document.getElementById(elementId);
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result ' + (isError ? 'error' : 'success');
+            resultDiv.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+        }
+
+        function showLoading(elementId, show) {
+            const loading = document.getElementById(elementId);
+            if (show) {
+                loading.classList.add('show');
+            } else {
+                loading.classList.remove('show');
+            }
+        }
+
+        async function generateSQL() {
+            const query = document.getElementById('gen-query').value;
+            const tableSchema = document.getElementById('gen-schema').value;
+
+            if (!query) {
+                alert('请输入查询描述');
+                return;
+            }
+
+            showLoading('gen-loading', true);
+            document.getElementById('gen-result').style.display = 'none';
+
+            try {
+                const response = await fetch(`${API_BASE}/generate-sql`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query, tableSchema })
+                });
+
+                const data = await response.json();
+                showResult('gen-result', data, data.code !== 200);
+            } catch (error) {
+                showResult('gen-result', { error: error.message }, true);
+            } finally {
+                showLoading('gen-loading', false);
+            }
+        }
+
+        async function generateAndExecute() {
+            const query = document.getElementById('exec-query').value;
+            const tableSchema = document.getElementById('exec-schema').value;
+
+            if (!query) {
+                alert('请输入查询描述');
+                return;
+            }
+
+            showLoading('exec-loading', true);
+            document.getElementById('exec-result').style.display = 'none';
+
+            try {
+                const response = await fetch(`${API_BASE}/generate-and-execute`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query, tableSchema })
+                });
+
+                const data = await response.json();
+                showResult('exec-result', data, data.code !== 200);
+            } catch (error) {
+                showResult('exec-result', { error: error.message }, true);
+            } finally {
+                showLoading('exec-loading', false);
+            }
+        }
+
+        async function executeSQL() {
+            const sql = document.getElementById('direct-sql').value;
+
+            if (!sql) {
+                alert('请输入SQL语句');
+                return;
+            }
+
+            showLoading('direct-loading', true);
+            document.getElementById('direct-result').style.display = 'none';
+
+            try {
+                const response = await fetch(`${API_BASE}/execute-sql`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sql })
+                });
+
+                const data = await response.json();
+                showResult('direct-result', data, data.code !== 200);
+            } catch (error) {
+                showResult('direct-result', { error: error.message }, true);
+            } finally {
+                showLoading('direct-loading', false);
+            }
+        }
+    </script>
+</body>
+</html>
