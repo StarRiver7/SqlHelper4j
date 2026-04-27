@@ -81,7 +81,7 @@ SqlHelper4J 是一个**智能 SQL 辅助系统**，通过自然语言描述自�
 ### 1️⃣ 克隆项目
 
 ```bash
-git clone https://github.com/your-username/SqlHelper4J.git
+git clone https://github.com/StarRiver7/SqlHelper4J.git
 cd SqlHelper4J
 ```
 
